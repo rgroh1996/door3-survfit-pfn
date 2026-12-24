@@ -9,6 +9,7 @@ from typing import Any
 import matplotlib.pyplot as plt
 import numpy as np
 from lifelines import KaplanMeierFitter
+from matplotlib.patches import FancyBboxPatch
 
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 ACCENT, NEUTRAL, ALERT = "#257de0", "#8c8c8c", "#d13438"
@@ -128,4 +129,31 @@ def render_triage_figure(predictions_npz: str | Path, out_png: str | Path) -> Pa
     ax.set_yticks([0, 0.25, 0.5, 0.75, 1], ["0%", "25%", "50%", "75%", "100%"])
     ax.set_xlabel("Months since treatment start", color=MUTED)
     ax.grid(axis="y", color=GRID, linewidth=0.8)
+    return _save(fig, out_png)
+
+
+def render_workflow_figure(out_png: str | Path) -> Path:
+    """The five steps from patient data to alerts."""
+    steps = [
+        ("Patient data", "event + time"),
+        ("SurvFit", "one fair risk target"),
+        ("Autofit + TabPFN-4", "finds good features"),
+        ("Offline export", "no cloud needed"),
+        ("Triage service", "raises alerts"),
+    ]
+    plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"]})
+    fig, ax = plt.subplots(figsize=(11, 1.5), dpi=200, facecolor="white")
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.98, bottom=0.02)
+    for i, (name, note) in enumerate(steps):
+        x, own = i * 2.2, name == "SurvFit"
+        ax.add_patch(
+            FancyBboxPatch((x, 0), 1.8, 1, boxstyle="round,pad=0,rounding_size=0.12", facecolor=ACCENT if own else "#f3f4f6", edgecolor="none")
+        )
+        ax.text(x + 0.9, 0.62, name, ha="center", va="center", fontsize=12, fontweight="bold", color="white" if own else INK)
+        ax.text(x + 0.9, 0.32, note, ha="center", va="center", fontsize=10.5, color="white" if own else MUTED)
+        if i:
+            ax.annotate("", (x - 0.05, 0.5), (x - 0.35, 0.5), arrowprops={"arrowstyle": "->", "color": MUTED, "linewidth": 1.8})
+    ax.set_xlim(-0.05, 10.65)
+    ax.set_ylim(-0.15, 1.15)
+    ax.axis("off")
     return _save(fig, out_png)

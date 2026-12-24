@@ -8,13 +8,7 @@ There is a second problem. Many patients leave a study before anything happens. 
 
 **SurvFit-PFN closes this gap**, using Autofit's Python interface:
 
-```mermaid
-flowchart LR
-    A["Patient data<br/>event + time"] --> B["SurvFit<br/>one fair risk target"]
-    B --> C["Autofit + TabPFN-4<br/>finds good features"]
-    C --> D["Offline export<br/>no cloud needed"]
-    D --> E["Triage service<br/>raises alerts"]
-```
+![Five steps: patient data, SurvFit, Autofit with TabPFN-4, offline export, triage service.](outputs/workflow.png)
 
 > **How to read the scores:** the C-index says how well a model ranks patients by risk. 0.5 is guessing, 1.0 is perfect.
 
