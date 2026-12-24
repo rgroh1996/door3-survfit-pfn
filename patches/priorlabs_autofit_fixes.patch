@@ -1,0 +1,138 @@
+diff --git a/plugins/autofit/src/autofit/core/evaluate.py b/plugins/autofit/src/autofit/core/evaluate.py
+index 64b8d19..3e92a14 100644
+--- a/plugins/autofit/src/autofit/core/evaluate.py
++++ b/plugins/autofit/src/autofit/core/evaluate.py
+@@ -333,6 +333,11 @@ def _check_budget(experiments_dir: str, log_path: str) -> None:
+         return
+ 
+     budget = json.loads(budget_path.read_text())
++    if budget.get("usage_limit_reached"):
++        raise BudgetExhausted(
++            f"TabPFN API token limit reached ({budget['usage_limit_reached']}). "
++            "Do NOT run more experiments. Summarize your findings and stop."
++        )
+     max_iterations = budget.get("max_iterations")
+ 
+     log_file = Path(log_path)
+@@ -1711,6 +1716,27 @@ def evaluate(
+ 
+     except _MetricSetupError:
+         raise
++    except UsageLimitReached as e:
++        error_msg = f"{type(e).__name__}: {e}"
++        print(f"[ERROR] {experiment_name}: {error_msg}")
++        log_experiment(
++            experiment_name,
++            {
++                "error": error_msg,
++                "runtime_s": round(time.monotonic() - start_time, 1),
++            },
++            params,
++            description=description,
++            status="error",
++            experiment_dir=experiment_dir,
++            log_path=log_path,
++        )
++        budget_path = Path(experiments_dir) / "_budget.json"
++        if budget_path.exists():
++            budget = json.loads(budget_path.read_text())
++            budget["usage_limit_reached"] = str(e)
++            budget_path.write_text(json.dumps(budget, indent=2))
++        raise
+     except Exception as e:
+         error_msg = f"{type(e).__name__}: {e}"
+         print(f"[ERROR] {experiment_name}: {error_msg}")
+diff --git a/plugins/autofit/src/autofit/session/scoring.py b/plugins/autofit/src/autofit/session/scoring.py
+index e2ac581..69cf483 100644
+--- a/plugins/autofit/src/autofit/session/scoring.py
++++ b/plugins/autofit/src/autofit/session/scoring.py
+@@ -22,7 +22,8 @@ import numpy as np
+ import pandas as pd
+ 
+ from autofit.core import Autofit
+-from autofit.core.data import canonical_target
++from autofit.core.autofit import _object_columns
++from autofit.core.data import _READ_CSV_KWARGS, canonical_target
+ from autofit.core.evaluate import (
+     _call_metric,
+     _resolve_metric,
+@@ -77,7 +78,7 @@ def predict_csv(
+     training = _training(session_dir)
+     X_train, _, training_tables = training
+     new_tables = _lookup_tables(tables, training_tables)
+-    df = pd.read_csv(data)
++    df = _read_csv_with_fit_strings(data, X_train)
+     X, dropped = _features(session_dir, df, X_train)
+     used = None
+     if experiment is not None:  # after the checks of the data: it may take a fit
+@@ -174,7 +175,7 @@ def _lookup_tables(
+         )
+     out = {}
+     for name, path in tables.items():
+-        df = pd.read_csv(path)
++        df = _read_csv_with_fit_strings(path, training[name])
+         missing = [c for c in training[name].columns if c not in df.columns]
+         if missing:
+             raise ValueError(f"table {name!r} lacks training columns: {missing}")
+@@ -201,10 +202,25 @@ def _features(
+     if missing:
+         raise ValueError(f"the data lacks training columns: {missing}")
+     target = (_meta(session_dir).get("data") or {}).get("target")
+-    dropped = [c for c in df.columns if c not in columns and c != target]
++    target_set = set(target) if isinstance(target, list) else ({target} if target else set())
++    dropped = [c for c in df.columns if c not in columns and c not in target_set]
+     return df[columns].set_axis(list(X_train.columns), axis=1), dropped
+ 
+ 
++def _read_csv_with_fit_strings(
++    path: str | Path,
++    ref: pd.DataFrame,
++    extra_str_cols: list[str] | None = None,
++) -> pd.DataFrame:
++    """Read a CSV pinning fit-time object columns to strings so leading zeros survive."""
++    str_cols = set(_object_columns(dict(ref.dtypes)))
++    if extra_str_cols:
++        str_cols.update(extra_str_cols)
++    header = pd.read_csv(path, nrows=0, **_READ_CSV_KWARGS).columns
++    present = [str(c) for c in header if str(c) in str_cols]
++    return pd.read_csv(path, dtype=dict.fromkeys(present, str) or None, **_READ_CSV_KWARGS)
++
++
+ def score_csv(
+     session_dir: str | Path,
+     test: str | Path,
+@@ -221,22 +237,26 @@ def score_csv(
+     model = load_model(session_dir)
+     meta = _meta(session_dir)
+     target = (meta.get("data") or {}).get("target")
++    target_cols = list(target) if isinstance(target, list) else ([target] if target else [])
++    training = _training(session_dir)
++    X_train, y_train, training_tables = training
+     # The target as text: a blank would make integer labels floats (1.0, not 1).
+     # They are read as numbers again once the blanks are left out.
+-    df = pd.read_csv(test, dtype={target: str} if target else None)
+-    if not target or target not in df.columns:
++    df = _read_csv_with_fit_strings(test, X_train, extra_str_cols=target_cols)
++    missing_targets = [t for t in target_cols if t not in df.columns]
++    if not target_cols or missing_targets:
+         raise ValueError(f"the test set needs the target column {target!r}")
+     # No metric can score a row without a target.
+-    labeled = df[target].notna()
++    labeled = df[target_cols].notna().all(axis=1)
+     if not labeled.any():
+         raise ValueError(f"the test set has no values in its target column {target!r}")
+     df = df[labeled].reset_index(drop=True)
+-    y = canonical_target(df[target])
+-    _check_labels(model, y)  # before the baseline's refit, which takes a while
+-    training = _training(session_dir)
+-    X_train, y_train, training_tables = training
++    y_slice = df[target_cols[0]] if len(target_cols) == 1 else df[target_cols]
++    y = canonical_target(y_slice)
++    if len(target_cols) == 1:
++        _check_labels(model, y)  # before the baseline's refit, which takes a while
+     new_tables = _lookup_tables(tables, training_tables)
+-    X, dropped = _features(session_dir, df.drop(columns=[target]), X_train)
++    X, dropped = _features(session_dir, df.drop(columns=target_cols), X_train)
+     features = {MAIN_TABLE: X, **new_tables} if new_tables else X
+     # Resolve all requests before spending a fit on any of them.
+     session = Path(model.session_dir_)

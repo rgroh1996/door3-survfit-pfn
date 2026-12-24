@@ -1,0 +1,553 @@
+{
+  "agent_model": "claude-opus-5-5",
+  "study1_rotterdam_to_gbsg2": {
+    "cohort": {
+      "name": "rotterdam_to_gbsg2_clinical",
+      "n_train_registry": 2218,
+      "n_test_total": 1410,
+      "n_test_registry": 740,
+      "n_test_trial": 670,
+      "train_event_rate": 0.5726,
+      "test_event_rate": 0.5085
+    },
+    "models": [
+      {
+        "model_name": "Penalized CoxPH (Raw Schema)",
+        "cv_cindex": 0.66263,
+        "test_stratified_cindex": 0.64938,
+        "test_registry_cindex": 0.65129,
+        "test_trial_cindex": 0.64748,
+        "test_overall_cindex": 0.65158,
+        "test_uno_ipcw_cindex": 0.64969,
+        "wall_time_s": 0.33
+      },
+      {
+        "model_name": "XGBoost survival:cox (Raw Schema)",
+        "cv_cindex": 0.68338,
+        "test_stratified_cindex": 0.66932,
+        "test_registry_cindex": 0.6713,
+        "test_trial_cindex": 0.66734,
+        "test_overall_cindex": 0.66966,
+        "test_uno_ipcw_cindex": 0.66775,
+        "wall_time_s": 0.27
+      },
+      {
+        "model_name": "XGBoost survival:aft (Raw Schema)",
+        "cv_cindex": 0.68429,
+        "test_stratified_cindex": 0.67435,
+        "test_registry_cindex": 0.67334,
+        "test_trial_cindex": 0.67535,
+        "test_overall_cindex": 0.67452,
+        "test_uno_ipcw_cindex": 0.67198,
+        "wall_time_s": 0.28
+      },
+      {
+        "model_name": "LightGBM + SurvFit Deviance/IPCW (Raw Schema)",
+        "cv_cindex": 0.6822,
+        "test_stratified_cindex": 0.66718,
+        "test_registry_cindex": 0.66933,
+        "test_trial_cindex": 0.66503,
+        "test_overall_cindex": 0.66743,
+        "test_uno_ipcw_cindex": 0.66435,
+        "wall_time_s": 1.95
+      },
+      {
+        "model_name": "Naive TabPFN-4 Classifier (--target PROGRESS)",
+        "cv_cindex": 0.68335,
+        "test_stratified_cindex": 0.66922,
+        "test_registry_cindex": 0.67328,
+        "test_trial_cindex": 0.66516,
+        "test_overall_cindex": 0.66821,
+        "test_uno_ipcw_cindex": 0.66687,
+        "wall_time_s": 9.84
+      },
+      {
+        "model_name": "Naive TabPFN-4 Regressor (--target -PROGRESSDAY)",
+        "cv_cindex": 0.68287,
+        "test_stratified_cindex": 0.66204,
+        "test_registry_cindex": 0.67798,
+        "test_trial_cindex": 0.6461,
+        "test_overall_cindex": 0.66316,
+        "test_uno_ipcw_cindex": 0.66167,
+        "wall_time_s": 9.08
+      },
+      {
+        "model_name": "SurvFit-PFN Zero-Shot TabPFN-4 (Baseline Table, Deviance)",
+        "cv_cindex": 0.68721,
+        "test_stratified_cindex": 0.6738,
+        "test_registry_cindex": 0.67838,
+        "test_trial_cindex": 0.66921,
+        "test_overall_cindex": 0.67311,
+        "test_uno_ipcw_cindex": 0.67137,
+        "wall_time_s": 9.57
+      },
+      {
+        "model_name": "SurvFit-PFN Zero-Shot TabPFN-4 (Deviance + Censoring label_reliability)",
+        "cv_cindex": 0.68733,
+        "test_stratified_cindex": 0.67442,
+        "test_registry_cindex": 0.67902,
+        "test_trial_cindex": 0.66982,
+        "test_overall_cindex": 0.6745,
+        "test_uno_ipcw_cindex": 0.6727,
+        "wall_time_s": 7.98
+      },
+      {
+        "model_name": "Autofit (rotterdam_gbsg2_clinical, Linear Blend)",
+        "cv_cindex": 0.6836,
+        "test_stratified_cindex": 0.68392,
+        "test_registry_cindex": 0.68053,
+        "test_trial_cindex": 0.68731,
+        "test_overall_cindex": 0.68588,
+        "test_uno_ipcw_cindex": 0.6841,
+        "wall_time_s": 0.96,
+        "n_experiments": 5,
+        "final_experiments": [
+          "001_baseline",
+          "005_no_target_sign_flip"
+        ]
+      },
+      {
+        "model_name": "Autofit (rotterdam_gbsg2_clinical, ECDF Rank Blend)",
+        "cv_cindex": 0.68357,
+        "test_stratified_cindex": 0.68417,
+        "test_registry_cindex": 0.68084,
+        "test_trial_cindex": 0.6875,
+        "test_overall_cindex": 0.68616,
+        "test_uno_ipcw_cindex": 0.68437,
+        "wall_time_s": 0.96,
+        "n_experiments": 5,
+        "rank_weights": {
+          "001_baseline": 0.5,
+          "005_no_target_sign_flip": 0.5
+        }
+      }
+    ],
+    "autofit_experiments": [
+      {
+        "step": 1,
+        "name": "baseline",
+        "dir": "001_baseline",
+        "status": "success",
+        "cv_cindex": 0.6832787184904604,
+        "cv_ensemble_linear": null,
+        "runtime_s": 4.4,
+        "description": "Baseline, no preprocessing",
+        "has_script": false
+      },
+      {
+        "step": 2,
+        "name": "user_oncology_features",
+        "dir": "002_user_oncology_features",
+        "status": "success",
+        "cv_cindex": 0.682432103800092,
+        "cv_ensemble_linear": 0.6832787184904604,
+        "runtime_s": 3.0,
+        "description": "User asked for oncology transforms: log1p(pos_nodes), St. Gallen nodal tiers (0,1-3,4-9,>=10), log PgR-ER balance, PgR/(ER+10), double-negative ER/PgR flag, NPI proxy; drop regimen_code if present (absent in train.csv).",
+        "has_script": true
+      },
+      {
+        "step": 3,
+        "name": "user_censor_trust",
+        "dir": "003_user_censor_trust",
+        "status": "success",
+        "cv_cindex": 0.6828741179092679,
+        "cv_ensemble_linear": 0.6834673895672911,
+        "runtime_s": 2.9,
+        "description": "User asked for right-censoring trust weights: label_reliability=1 for events (decoded from y parity), 1-exp(-0.5*min(y,0)^2) clipped to [0.12,1] for censored rows; on top of the oncology features.",
+        "has_script": true
+      },
+      {
+        "step": 4,
+        "name": "no_sign_flip",
+        "dir": "004_no_sign_flip",
+        "status": "success",
+        "cv_cindex": 0.6831226506308723,
+        "cv_ensemble_linear": 0.6835935266044925,
+        "runtime_s": 2.6,
+        "description": "003 with random_sign_flip_numericals=False on all 4 default pipelines: skewed nodes/receptor columns shown only in their natural orientation.",
+        "has_script": true
+      },
+      {
+        "step": 5,
+        "name": "no_target_sign_flip",
+        "dir": "005_no_target_sign_flip",
+        "status": "success",
+        "cv_cindex": 0.6830488925328477,
+        "cv_ensemble_linear": 0.6835999403521468,
+        "runtime_s": 2.6,
+        "description": "004 with REGRESSION_TARGET_SIGN_FLIP=False: the signed risk target encodes event vs censoring, so a mirrored target is unlike the real one.",
+        "has_script": true
+      }
+    ],
+    "report_html": "outputs/reports/autofit-report-rotterdam_gbsg2_clinical.html"
+  },
+  "study2_cdisc_9table": {
+    "cohort": {
+      "name": "cdisc_day99_novartis_9table",
+      "n_train_registry": 860,
+      "n_test_total": 600,
+      "n_test_registry": 260,
+      "n_test_trial": 340,
+      "n_tables": 9,
+      "train_event_rate": 0.5302,
+      "median_progress_day": 431.0,
+      "simulated": true
+    },
+    "models": [
+      {
+        "model_name": "Penalized CoxPH (Raw Schema)",
+        "cv_cindex": 0.69605,
+        "test_stratified_cindex": 0.67304,
+        "test_registry_cindex": 0.7064,
+        "test_trial_cindex": 0.63968,
+        "test_overall_cindex": 0.66315,
+        "test_uno_ipcw_cindex": 0.64581,
+        "wall_time_s": 0.5
+      },
+      {
+        "model_name": "XGBoost survival:cox (Raw Schema)",
+        "cv_cindex": 0.68533,
+        "test_stratified_cindex": 0.66239,
+        "test_registry_cindex": 0.69689,
+        "test_trial_cindex": 0.62788,
+        "test_overall_cindex": 0.65447,
+        "test_uno_ipcw_cindex": 0.6388,
+        "wall_time_s": 0.44
+      },
+      {
+        "model_name": "XGBoost survival:aft (Raw Schema)",
+        "cv_cindex": 0.67726,
+        "test_stratified_cindex": 0.65932,
+        "test_registry_cindex": 0.68733,
+        "test_trial_cindex": 0.63132,
+        "test_overall_cindex": 0.65375,
+        "test_uno_ipcw_cindex": 0.64012,
+        "wall_time_s": 0.42
+      },
+      {
+        "model_name": "LightGBM + SurvFit Deviance/IPCW (Raw Schema)",
+        "cv_cindex": 0.66936,
+        "test_stratified_cindex": 0.64733,
+        "test_registry_cindex": 0.68219,
+        "test_trial_cindex": 0.61246,
+        "test_overall_cindex": 0.64164,
+        "test_uno_ipcw_cindex": 0.62653,
+        "wall_time_s": 2.07
+      },
+      {
+        "model_name": "Penalized CoxPH (Protocol-Clean)",
+        "cv_cindex": 0.68539,
+        "test_stratified_cindex": 0.66926,
+        "test_registry_cindex": 0.67047,
+        "test_trial_cindex": 0.66804,
+        "test_overall_cindex": 0.66967,
+        "test_uno_ipcw_cindex": 0.65533,
+        "wall_time_s": 0.45
+      },
+      {
+        "model_name": "XGBoost survival:cox (Protocol-Clean)",
+        "cv_cindex": 0.67247,
+        "test_stratified_cindex": 0.6513,
+        "test_registry_cindex": 0.64058,
+        "test_trial_cindex": 0.66201,
+        "test_overall_cindex": 0.65176,
+        "test_uno_ipcw_cindex": 0.63721,
+        "wall_time_s": 0.42
+      },
+      {
+        "model_name": "XGBoost survival:aft (Protocol-Clean)",
+        "cv_cindex": 0.66793,
+        "test_stratified_cindex": 0.64525,
+        "test_registry_cindex": 0.63399,
+        "test_trial_cindex": 0.65652,
+        "test_overall_cindex": 0.64646,
+        "test_uno_ipcw_cindex": 0.63571,
+        "wall_time_s": 0.41
+      },
+      {
+        "model_name": "LightGBM + SurvFit Deviance/IPCW (Protocol-Clean)",
+        "cv_cindex": 0.65115,
+        "test_stratified_cindex": 0.6356,
+        "test_registry_cindex": 0.62081,
+        "test_trial_cindex": 0.65039,
+        "test_overall_cindex": 0.63834,
+        "test_uno_ipcw_cindex": 0.62639,
+        "wall_time_s": 2.07
+      },
+      {
+        "model_name": "Naive TabPFN-4 Classifier (--target PROGRESS)",
+        "cv_cindex": 0.69364,
+        "test_stratified_cindex": 0.57878,
+        "test_registry_cindex": 0.73888,
+        "test_trial_cindex": 0.41869,
+        "test_overall_cindex": 0.56738,
+        "test_uno_ipcw_cindex": 0.55813,
+        "wall_time_s": 9.07
+      },
+      {
+        "model_name": "Naive TabPFN-4 Regressor (--target -PROGRESSDAY)",
+        "cv_cindex": 0.68852,
+        "test_stratified_cindex": 0.59747,
+        "test_registry_cindex": 0.75018,
+        "test_trial_cindex": 0.44476,
+        "test_overall_cindex": 0.58511,
+        "test_uno_ipcw_cindex": 0.57462,
+        "wall_time_s": 8.74
+      },
+      {
+        "model_name": "SurvFit-PFN Zero-Shot TabPFN-4 (Baseline Table, Deviance)",
+        "cv_cindex": 0.69301,
+        "test_stratified_cindex": 0.57894,
+        "test_registry_cindex": 0.74753,
+        "test_trial_cindex": 0.41036,
+        "test_overall_cindex": 0.57263,
+        "test_uno_ipcw_cindex": 0.56149,
+        "wall_time_s": 9.1
+      },
+      {
+        "model_name": "SurvFit-PFN Zero-Shot TabPFN-4 (Deviance + Censoring label_reliability)",
+        "cv_cindex": 0.69337,
+        "test_stratified_cindex": 0.58901,
+        "test_registry_cindex": 0.75082,
+        "test_trial_cindex": 0.4272,
+        "test_overall_cindex": 0.58317,
+        "test_uno_ipcw_cindex": 0.57092,
+        "wall_time_s": 11.25
+      },
+      {
+        "model_name": "Autofit (cdisc9_unsteered, Linear Blend)",
+        "cv_cindex": 0.70067,
+        "test_stratified_cindex": 0.68942,
+        "test_registry_cindex": 0.73369,
+        "test_trial_cindex": 0.64514,
+        "test_overall_cindex": 0.67516,
+        "test_uno_ipcw_cindex": 0.65815,
+        "wall_time_s": 82.05,
+        "n_experiments": 5,
+        "final_experiments": [
+          "003_cat_studytype",
+          "004_median"
+        ]
+      },
+      {
+        "model_name": "Autofit (cdisc9_unsteered, ECDF Rank Blend)",
+        "cv_cindex": 0.70068,
+        "test_stratified_cindex": 0.68992,
+        "test_registry_cindex": 0.73367,
+        "test_trial_cindex": 0.64618,
+        "test_overall_cindex": 0.6756,
+        "test_uno_ipcw_cindex": 0.65851,
+        "wall_time_s": 82.05,
+        "n_experiments": 5,
+        "rank_weights": {
+          "003_cat_studytype": 0.6666666666666666,
+          "004_median": 0.3333333333333333
+        }
+      },
+      {
+        "model_name": "Autofit (cdisc9_clinical_steered, Linear Blend)",
+        "cv_cindex": 0.699,
+        "test_stratified_cindex": 0.70447,
+        "test_registry_cindex": 0.73305,
+        "test_trial_cindex": 0.67589,
+        "test_overall_cindex": 0.70127,
+        "test_uno_ipcw_cindex": 0.68925,
+        "wall_time_s": 104.32,
+        "n_experiments": 6,
+        "final_experiments": [
+          "005_trajectory_slopes_worst"
+        ]
+      },
+      {
+        "model_name": "Autofit (cdisc9_clinical_steered, ECDF Rank Blend)",
+        "cv_cindex": 0.699,
+        "test_stratified_cindex": 0.7046,
+        "test_registry_cindex": 0.73318,
+        "test_trial_cindex": 0.67603,
+        "test_overall_cindex": 0.70131,
+        "test_uno_ipcw_cindex": 0.68933,
+        "wall_time_s": 104.32,
+        "n_experiments": 6,
+        "rank_weights": {
+          "005_trajectory_slopes_worst": 1.0
+        }
+      },
+      {
+        "model_name": "Single-Head XGBoost Cox on Autofit Features (No Deviance/Trust Multi-Head)",
+        "cv_cindex": 0.68029,
+        "test_stratified_cindex": 0.68167,
+        "test_registry_cindex": 0.70462,
+        "test_trial_cindex": 0.65872,
+        "test_overall_cindex": 0.67921,
+        "test_uno_ipcw_cindex": 0.67115,
+        "wall_time_s": 8.27
+      },
+      {
+        "model_name": "autofit-codecomp Offline Bundle (Pipeline Transpilation)",
+        "cv_cindex": 0.68852,
+        "test_stratified_cindex": 0.6926,
+        "test_registry_cindex": 0.71275,
+        "test_trial_cindex": 0.67245,
+        "test_overall_cindex": 0.69051,
+        "test_uno_ipcw_cindex": 0.68037,
+        "wall_time_s": 8.27,
+        "selected_experiments": [
+          "005_trajectory_slopes_worst"
+        ],
+        "trained_on_tabpfn_outputs": false
+      }
+    ],
+    "unsteered_experiments": [
+      {
+        "step": 1,
+        "name": "baseline",
+        "dir": "001_baseline",
+        "status": "success",
+        "cv_cindex": 0.693195556111389,
+        "cv_ensemble_linear": null,
+        "runtime_s": 4.7,
+        "description": "Baseline, no preprocessing",
+        "has_script": false
+      },
+      {
+        "step": 2,
+        "name": "dfs_features",
+        "dir": "002_dfs_features",
+        "status": "success",
+        "cv_cindex": 0.700167792229448,
+        "cv_ensemble_linear": 0.700167792229448,
+        "runtime_s": 6.0,
+        "description": "Depth-1 aggregates of all extra tables (longitudinal first/last/slope/stats; prior med/rad/surgery counts, response, residual disease); drop USUBJID",
+        "has_script": true
+      },
+      {
+        "step": 3,
+        "name": "cat_studytype",
+        "dir": "003_cat_studytype",
+        "status": "success",
+        "cv_cindex": 0.7005325579456395,
+        "cv_ensemble_linear": 0.7005325579456395,
+        "runtime_s": 5.1,
+        "description": "002 plus STUDYTYPE marked categorical (nominal study code)",
+        "has_script": true
+      },
+      {
+        "step": 4,
+        "name": "median_output",
+        "dir": "004_median",
+        "status": "success",
+        "cv_cindex": 0.7004804485576122,
+        "cv_ensemble_linear": 0.7006680423545106,
+        "runtime_s": 4.9,
+        "description": "003 with output_type=median: rank metric, median is robust to heavy-tailed predictive distributions",
+        "has_script": true
+      },
+      {
+        "step": 5,
+        "name": "no_target_sign_flip",
+        "dir": "005_no_sign_flip",
+        "status": "success",
+        "cv_cindex": 0.7003605969651493,
+        "cv_ensemble_linear": 0.7006680423545106,
+        "runtime_s": 5.0,
+        "description": "003 with REGRESSION_TARGET_SIGN_FLIP=False: risk target may be asymmetric, so mirrored target may look unlike the real one",
+        "has_script": true
+      }
+    ],
+    "steered_experiments": [
+      {
+        "step": 1,
+        "name": "baseline",
+        "dir": "001_baseline",
+        "status": "success",
+        "cv_cindex": 0.569571243955311,
+        "cv_ensemble_linear": null,
+        "runtime_s": 2.4,
+        "description": "Baseline, no preprocessing",
+        "has_script": false
+      },
+      {
+        "step": 2,
+        "name": "trajectory_features",
+        "dir": "002_trajectory_features",
+        "status": "error",
+        "cv_cindex": null,
+        "cv_ensemble_linear": null,
+        "runtime_s": null,
+        "description": "",
+        "has_script": true
+      },
+      {
+        "step": 3,
+        "name": "trajectory_features_fixed",
+        "dir": "003_trajectory_features_fixed",
+        "status": "success",
+        "cv_cindex": 0.6944357595464399,
+        "cv_ensemble_linear": 0.6944357595464399,
+        "runtime_s": 3.5,
+        "description": "User steering: drop USUBJID/STUDYTYPE/n_* and add Day0->Day99 change features (ECOG, QLQ-C30, BR23, VS weight%/pulse/shock index, ECG QTcF shift), prior therapy history (regimens, min duration, endocrine resistance, residual surgery) and baseline biology ratios; no visit counts",
+        "has_script": true
+      },
+      {
+        "step": 4,
+        "name": "user_censoring_trust",
+        "dir": "004_user_censoring_trust",
+        "status": "success",
+        "cv_cindex": 0.6958791895947974,
+        "cv_ensemble_linear": 0.6958791895947974,
+        "runtime_s": 3.6,
+        "description": "User asked: label_reliability from y_surv_risk 1e-5 parity \u2014 events trust 1, censored rows trust clip(1-exp(-0.5*min(y,0)^2),0.12,1); on top of trajectory features",
+        "has_script": true
+      },
+      {
+        "step": 5,
+        "name": "trajectory_slopes_worst",
+        "dir": "005_trajectory_slopes_worst",
+        "status": "success",
+        "cv_cindex": 0.6990005419376355,
+        "cv_ensemble_linear": 0.6990005419376355,
+        "runtime_s": 3.8,
+        "description": "Add per-patient least-squares slopes to Day 99 for ECOG/QLQ-C30/BR23/vitals/QTcF plus worst-value deteriorations (min QoL, max fatigue/pain, min weight %, max pulse rise, ECOG worsened flag); no visit counts; keeps censoring trust",
+        "has_script": true
+      },
+      {
+        "step": 6,
+        "name": "no_target_sign_flip",
+        "dir": "006_no_target_sign_flip",
+        "status": "success",
+        "cv_cindex": 0.6981303151575788,
+        "cv_ensemble_linear": 0.6990005419376355,
+        "runtime_s": 5.3,
+        "description": "REGRESSION_TARGET_SIGN_FLIP=False: y_surv_risk is right-skewed (-2.1..5.1), mirrored target looks unlike the real one; otherwise identical to 005",
+        "has_script": true
+      }
+    ],
+    "rank_vs_linear_unsteered": {
+      "score_rank_ensemble": 0.7006784642321161,
+      "score_linear_ensemble": 0.7006680423545106,
+      "rank_gain_over_linear": 1.0421877605470975e-05,
+      "weights_rank": {
+        "003_cat_studytype": 0.6666666666666666,
+        "004_median": 0.3333333333333333
+      },
+      "weights_linear": {
+        "003_cat_studytype": 0.6666666666666666,
+        "004_median": 0.3333333333333333
+      },
+      "n_candidates": 5
+    },
+    "rank_vs_linear_steered": {
+      "score_rank_ensemble": 0.6990005419376355,
+      "score_linear_ensemble": 0.6990005419376355,
+      "rank_gain_over_linear": 0.0,
+      "weights_rank": {
+        "005_trajectory_slopes_worst": 1.0
+      },
+      "weights_linear": {
+        "005_trajectory_slopes_worst": 1.0
+      },
+      "n_candidates": 5
+    },
+    "triage_alerts_raised_in_sample30": 7
+  }
+}

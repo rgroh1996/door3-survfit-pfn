@@ -1,0 +1,34 @@
+[
+  {
+    "model_name": "Penalized CoxPH (Raw Schema)",
+    "cv_cindex": 0.66304,
+    "test_stratified_cindex": 0.65312,
+    "test_trial_cindex": 0.65371,
+    "test_registry_cindex": 0.65253,
+    "test_uno_ipcw_cindex": 0.65343
+  },
+  {
+    "model_name": "XGBoost survival:cox (Raw Schema)",
+    "cv_cindex": 0.67993,
+    "test_stratified_cindex": 0.67233,
+    "test_trial_cindex": 0.67381,
+    "test_registry_cindex": 0.67085,
+    "test_uno_ipcw_cindex": 0.67082
+  },
+  {
+    "model_name": "XGBoost survival:aft (Raw Schema)",
+    "cv_cindex": 0.68161,
+    "test_stratified_cindex": 0.67781,
+    "test_trial_cindex": 0.68072,
+    "test_registry_cindex": 0.67491,
+    "test_uno_ipcw_cindex": 0.67582
+  },
+  {
+    "model_name": "LightGBM + SurvFit Deviance/IPCW (Raw Schema)",
+    "cv_cindex": 0.67895,
+    "test_stratified_cindex": 0.6715,
+    "test_trial_cindex": 0.67216,
+    "test_registry_cindex": 0.67084,
+    "test_uno_ipcw_cindex": 0.66955
+  }
+]

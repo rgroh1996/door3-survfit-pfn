@@ -1,0 +1,181 @@
+{
+  "cohort": {
+    "name": "rotterdam_to_gbsg2_clinical",
+    "n_train_registry": 2218,
+    "n_test_total": 1410,
+    "n_test_registry": 740,
+    "n_test_trial": 670,
+    "train_event_rate": 0.5726,
+    "test_event_rate": 0.5085
+  },
+  "models": [
+    {
+      "model_name": "Penalized CoxPH (Raw Schema)",
+      "cv_cindex": 0.66263,
+      "test_stratified_cindex": 0.64938,
+      "test_registry_cindex": 0.65129,
+      "test_trial_cindex": 0.64748,
+      "test_overall_cindex": 0.65158,
+      "test_uno_ipcw_cindex": 0.64969,
+      "wall_time_s": 0.33
+    },
+    {
+      "model_name": "XGBoost survival:cox (Raw Schema)",
+      "cv_cindex": 0.68338,
+      "test_stratified_cindex": 0.66932,
+      "test_registry_cindex": 0.6713,
+      "test_trial_cindex": 0.66734,
+      "test_overall_cindex": 0.66966,
+      "test_uno_ipcw_cindex": 0.66775,
+      "wall_time_s": 0.27
+    },
+    {
+      "model_name": "XGBoost survival:aft (Raw Schema)",
+      "cv_cindex": 0.68429,
+      "test_stratified_cindex": 0.67435,
+      "test_registry_cindex": 0.67334,
+      "test_trial_cindex": 0.67535,
+      "test_overall_cindex": 0.67452,
+      "test_uno_ipcw_cindex": 0.67198,
+      "wall_time_s": 0.28
+    },
+    {
+      "model_name": "LightGBM + SurvFit Deviance/IPCW (Raw Schema)",
+      "cv_cindex": 0.6822,
+      "test_stratified_cindex": 0.66718,
+      "test_registry_cindex": 0.66933,
+      "test_trial_cindex": 0.66503,
+      "test_overall_cindex": 0.66743,
+      "test_uno_ipcw_cindex": 0.66435,
+      "wall_time_s": 1.95
+    },
+    {
+      "model_name": "Naive TabPFN-4 Classifier (--target PROGRESS)",
+      "cv_cindex": 0.68335,
+      "test_stratified_cindex": 0.66922,
+      "test_registry_cindex": 0.67328,
+      "test_trial_cindex": 0.66516,
+      "test_overall_cindex": 0.66821,
+      "test_uno_ipcw_cindex": 0.66687,
+      "wall_time_s": 9.84
+    },
+    {
+      "model_name": "Naive TabPFN-4 Regressor (--target -PROGRESSDAY)",
+      "cv_cindex": 0.68287,
+      "test_stratified_cindex": 0.66204,
+      "test_registry_cindex": 0.67798,
+      "test_trial_cindex": 0.6461,
+      "test_overall_cindex": 0.66316,
+      "test_uno_ipcw_cindex": 0.66167,
+      "wall_time_s": 9.08
+    },
+    {
+      "model_name": "SurvFit-PFN Zero-Shot TabPFN-4 (Baseline Table, Deviance)",
+      "cv_cindex": 0.68721,
+      "test_stratified_cindex": 0.6738,
+      "test_registry_cindex": 0.67838,
+      "test_trial_cindex": 0.66921,
+      "test_overall_cindex": 0.67311,
+      "test_uno_ipcw_cindex": 0.67137,
+      "wall_time_s": 9.57
+    },
+    {
+      "model_name": "SurvFit-PFN Zero-Shot TabPFN-4 (Deviance + Censoring label_reliability)",
+      "cv_cindex": 0.68733,
+      "test_stratified_cindex": 0.67442,
+      "test_registry_cindex": 0.67902,
+      "test_trial_cindex": 0.66982,
+      "test_overall_cindex": 0.6745,
+      "test_uno_ipcw_cindex": 0.6727,
+      "wall_time_s": 7.98
+    },
+    {
+      "model_name": "Autofit (rotterdam_gbsg2_clinical, Linear Blend)",
+      "cv_cindex": 0.6836,
+      "test_stratified_cindex": 0.68392,
+      "test_registry_cindex": 0.68053,
+      "test_trial_cindex": 0.68731,
+      "test_overall_cindex": 0.68588,
+      "test_uno_ipcw_cindex": 0.6841,
+      "wall_time_s": 0.96,
+      "n_experiments": 5,
+      "final_experiments": [
+        "001_baseline",
+        "005_no_target_sign_flip"
+      ]
+    },
+    {
+      "model_name": "Autofit (rotterdam_gbsg2_clinical, ECDF Rank Blend)",
+      "cv_cindex": 0.68357,
+      "test_stratified_cindex": 0.68417,
+      "test_registry_cindex": 0.68084,
+      "test_trial_cindex": 0.6875,
+      "test_overall_cindex": 0.68616,
+      "test_uno_ipcw_cindex": 0.68437,
+      "wall_time_s": 0.96,
+      "n_experiments": 5,
+      "rank_weights": {
+        "001_baseline": 0.5,
+        "005_no_target_sign_flip": 0.5
+      }
+    }
+  ],
+  "autofit_experiments": [
+    {
+      "step": 1,
+      "name": "baseline",
+      "dir": "001_baseline",
+      "status": "success",
+      "cv_cindex": 0.6832787184904604,
+      "cv_ensemble_linear": null,
+      "runtime_s": 4.4,
+      "description": "Baseline, no preprocessing",
+      "has_script": false
+    },
+    {
+      "step": 2,
+      "name": "user_oncology_features",
+      "dir": "002_user_oncology_features",
+      "status": "success",
+      "cv_cindex": 0.682432103800092,
+      "cv_ensemble_linear": 0.6832787184904604,
+      "runtime_s": 3.0,
+      "description": "User asked for oncology transforms: log1p(pos_nodes), St. Gallen nodal tiers (0,1-3,4-9,>=10), log PgR-ER balance, PgR/(ER+10), double-negative ER/PgR flag, NPI proxy; drop regimen_code if present (absent in train.csv).",
+      "has_script": true
+    },
+    {
+      "step": 3,
+      "name": "user_censor_trust",
+      "dir": "003_user_censor_trust",
+      "status": "success",
+      "cv_cindex": 0.6828741179092679,
+      "cv_ensemble_linear": 0.6834673895672911,
+      "runtime_s": 2.9,
+      "description": "User asked for right-censoring trust weights: label_reliability=1 for events (decoded from y parity), 1-exp(-0.5*min(y,0)^2) clipped to [0.12,1] for censored rows; on top of the oncology features.",
+      "has_script": true
+    },
+    {
+      "step": 4,
+      "name": "no_sign_flip",
+      "dir": "004_no_sign_flip",
+      "status": "success",
+      "cv_cindex": 0.6831226506308723,
+      "cv_ensemble_linear": 0.6835935266044925,
+      "runtime_s": 2.6,
+      "description": "003 with random_sign_flip_numericals=False on all 4 default pipelines: skewed nodes/receptor columns shown only in their natural orientation.",
+      "has_script": true
+    },
+    {
+      "step": 5,
+      "name": "no_target_sign_flip",
+      "dir": "005_no_target_sign_flip",
+      "status": "success",
+      "cv_cindex": 0.6830488925328477,
+      "cv_ensemble_linear": 0.6835999403521468,
+      "runtime_s": 2.6,
+      "description": "004 with REGRESSION_TARGET_SIGN_FLIP=False: the signed risk target encodes event vs censoring, so a mirrored target is unlike the real one.",
+      "has_script": true
+    }
+  ],
+  "report_html": "outputs/reports/autofit-report-rotterdam_gbsg2_clinical.html"
+}

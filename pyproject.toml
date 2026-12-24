@@ -1,0 +1,52 @@
+[project]
+name = "survfit-pfn"
+version = "0.1.0"
+description = "SurvFit-PFN: Unlocking Autofit & TabPFN-4 for Right-Censored Multi-Table Survival and Offline Kaggle Code Competitions (Advent of TabPFN-4 Door 3)"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "autofit @ git+https://github.com/PriorLabs/autofit#subdirectory=plugins/autofit",
+    "numpy>=1.26.0",
+    "pandas>=2.2.0",
+    "scipy>=1.13.0",
+    "scikit-learn>=1.5.0",
+    "lightgbm>=4.5.0",
+    "xgboost>=2.1.0",
+    "lifelines>=0.30.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "httpx>=0.28.0",
+    "python-dotenv>=1.0.1",
+    "matplotlib>=3.9.0",
+    "nbformat>=5.10.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "ipykernel>=6.29.0",
+    "nbclient>=0.10.0",
+    "kaggle>=1.6.17",
+]
+
+[project.scripts]
+autofit-codecomp = "survfit_pfn.codecomp.compiler:main"
+survfit-triage = "survfit_pfn.triage.app:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/survfit_pfn"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
